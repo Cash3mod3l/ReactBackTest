@@ -1,0 +1,6 @@
+Django>=5.0,<5.1
+graphene-django
+mssql-django
+django-filter
+django-cors-headers
+pyodbc

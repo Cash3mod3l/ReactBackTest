@@ -1,0 +1,13 @@
+git
+templates
+core/__pycache__
+core/__init__.py
+core/management/__init__.py
+core/management/__pycache__
+core/migrations
+core/__init__.py
+enums/__pycache__
+ReactBackTest/__pycache__
+ReactBackTest/__init__.py
+ReactBackTest/.idea
+.idea

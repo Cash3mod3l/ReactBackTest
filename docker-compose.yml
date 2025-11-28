@@ -1,0 +1,31 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_SA_PASSWORD: 'YourStrong@Passw0rd'
+      MSSQL_PID: 'Developer'
+    ports:
+      - '1433:1433'
+    volumes:
+      - mssql_:/var/opt/mssql
+
+  web:
+    build: .
+    command: sh -c "if [ -z \"$$INIT_DB_DONE\" ]; then bash /app/init-db.sh && export INIT_DB_DONE=1; fi && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - '8000:8000'
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_NAME: reactbacktest_db
+      DB_USER: sa
+      DB_PASSWORD: 'YourStrong@Passw0rd'
+      SA_PASSWORD: 'YourStrong@Passw0rd'
+    working_dir: /app
+
+volumes:
+  mssql_:
