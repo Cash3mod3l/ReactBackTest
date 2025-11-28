@@ -1,6 +1,7 @@
 import graphene
 from graphene_django import DjangoObjectType
 from graphene_django.filter import DjangoFilterConnectionField
+
 from .filters import WorkPlaceFilter
 from .models import WorkPlace
 
@@ -47,14 +48,9 @@ class Query(graphene.ObjectType):
         filterset_class=WorkPlaceFilter,
     )
 
+
 class Mutation(graphene.ObjectType):
     create_work_place = CreateWorkPlace.Field()
 
-
-class Query(graphene.ObjectType):
-    work_places = DjangoFilterConnectionField(
-        WorkPlaceType,
-        filterset_class=WorkPlaceFilter,
-    )
 
 schema = graphene.Schema(query=Query, mutation=Mutation)

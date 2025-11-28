@@ -1,22 +1,25 @@
-import datetime
 import uuid
+from datetime import datetime, timedelta
 
 from django.core.management.base import BaseCommand
+from django.utils.timezone import make_aware
 
 from core.models import WorkPlace
 
 
 class Command(BaseCommand):
-    help = "Удаляет прошлые рабочие места и создаёт 20 тестовых рабочих мест с разными типами, именами и описаниями"
+    help = "Создаёт 20 тестовых рабочих мест с created_at от 01.01.2024 +1 день"
 
     def handle(self, *args, **options):
         WorkPlace.objects.all().delete()
-        start_datetime = datetime.datetime.now()
-        workplaces = []
+
+        naive_start = datetime(2024, 1, 1, 9, 0, 0)
+        start_datetime = make_aware(naive_start)
+
+        saved_ids = []
 
         for i in range(1, 21):
             work_type = 0 if i % 2 == 1 else 1
-
             name = f"Рабочее место {i}"
             description = (
                 f"Стандартное рабочее место без компьютера (№{i})"
@@ -24,24 +27,18 @@ class Command(BaseCommand):
                 else f"Рабочее место с ПК и монитором (№{i})"
             )
 
-            workplaces.append(
-                WorkPlace(
-                    id=uuid.uuid4(),
-                    type=work_type,
-                    name=name,
-                    description=description,
-                    ipaddress=f"192.168.1.{i}" if work_type == 1 else None,
-                )
+            wp = WorkPlace(
+                id=uuid.uuid4(),
+                type=work_type,
+                name=name,
+                description=description,
+                ipaddress=f"192.168.1.{i}" if work_type == 1 else None,
             )
-
-        WorkPlace.objects.bulk_create(workplaces)
-
-        for i, wp in enumerate(workplaces, start=1):
-            wp.created_at = start_datetime + datetime.timedelta(days=i)
-
-        for wp in workplaces:
             wp.save()
+            saved_ids.append((wp.id, i))
 
-        self.stdout.write(
-            self.style.SUCCESS(f"Успешно создано {len(workplaces)} рабочих мест.")
-        )
+        for wp_id, i in saved_ids:
+            target_time = start_datetime + timedelta(days=i - 1)
+            WorkPlace.objects.filter(id=wp_id).update(created_at=target_time)
+
+        self.stdout.write(self.style.SUCCESS("Успешно создано 20 рабочих мест"))

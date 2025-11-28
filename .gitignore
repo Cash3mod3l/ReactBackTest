@@ -4,6 +4,7 @@ core/__pycache__
 core/__init__.py
 core/management/__init__.py
 core/management/__pycache__
+core/management/commands/__pycache__
 core/migrations
 core/__init__.py
 enums/__pycache__
